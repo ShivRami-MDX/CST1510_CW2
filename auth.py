@@ -22,6 +22,8 @@ def user_exists(username, path=USERS_FILE):
         return False
     with open(path, "r") as file:
         for line in file:
+            if not line.strip():
+                continue
             stored_name, _ = line.strip().split(",", 1)
             if stored_name.lower() == username.lower():
                 return True
@@ -35,6 +37,8 @@ def register_user(username, password, path=USERS_FILE):
         return False, "Username cannot be empty or contain a comma."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
+    if len(password.encode("utf-8")) > 72:
+        return False, "Password is too long."
     if user_exists(username, path):
         return False, "That username is already taken."
 
@@ -48,6 +52,8 @@ def login_user(username, password, path=USERS_FILE):
     if path.exists():
         with open(path, "r") as file:
             for line in file:
+                if not line.strip():
+                    continue
                 stored_name, stored_hash = line.strip().split(",", 1)
                 if stored_name.lower() == username.strip().lower():
                     if is_valid_hash(password, stored_hash):
